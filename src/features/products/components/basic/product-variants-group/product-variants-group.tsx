@@ -1,29 +1,24 @@
-import { useMemo } from 'react';
 import { optional } from '@/utils/optional';
-import { useQueryParams } from '@/utils/query-params/query-params.hooks';
 import { cn } from '@/utils/tailwind';
 
 type ProductVariantsGroupProps = {
   label: string;
   name: string;
   id?: string;
+  value?: string;
+  onChange: (value: string) => void;
   variants: {
     value: string;
     label: string;
+    disabled?: boolean;
   }[];
 };
 
 const ProductVariantsGroup = (props: ProductVariantsGroupProps) => {
-  const queryParamConfig = useMemo(
-    () => ({ [props.name]: { defaultValue: undefined as string | undefined } }),
-    [props.name],
-  );
-  const [params, setParams] = useQueryParams(queryParamConfig);
-
   return (
-    <div className="grid gap-2">
-      <legend>{props.label}</legend>
-      <fieldset id={props.id} className="flex gap-2 flex-wrap">
+    <fieldset id={props.id} className="grid gap-2">
+      <legend className="mb-2">{props.label}</legend>
+      <div className="flex gap-2 flex-wrap">
         {props.variants.map((variant) => (
           <label
             key={variant.value}
@@ -41,16 +36,16 @@ const ProductVariantsGroup = (props: ProductVariantsGroupProps) => {
               id={optional(props.id, (id) => `${id}__${variant.value}`)}
               value={variant.value}
               name={props.name}
-              disabled={variant.value === '0'}
+              disabled={variant.disabled}
               className="sr-only"
-              checked={variant.value === params[props.name]}
-              onChange={(e) => setParams({ [props.name]: e.target.value })}
+              checked={variant.value === props.value}
+              onChange={(e) => props.onChange(e.target.value)}
             />
             <span>{variant.label}</span>
           </label>
         ))}
-      </fieldset>
-    </div>
+      </div>
+    </fieldset>
   );
 };
 

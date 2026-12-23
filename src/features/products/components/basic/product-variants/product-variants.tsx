@@ -1,23 +1,30 @@
+import type { Product } from '@/payload.types';
+import { getVariantGroups, isOptionAvailable, type Selection } from '../../../utils/variants';
 import { ProductVariantsGroup } from '../product-variants-group/product-variants-group';
 
-const variantGroups = Array.from({ length: 2 }, (_, i) => i);
-const variants = Array.from({ length: 5 }, (_, i) => i).map((it) => {
-  return { value: String(it), label: `Variant ${it}` };
-});
+type ProductVariantsProps = {
+  product: Pick<Product, 'variantTypes' | 'variants'>;
+  selection: Selection;
+  onChange: (selection: Selection) => void;
+};
 
-const ProductVariants = () => {
+const ProductVariants = ({ product, selection, onChange }: ProductVariantsProps) => {
   return (
     <div className="grid gap-4">
-      {variantGroups.map((group) => {
-        return (
-          <ProductVariantsGroup
-            key={group}
-            name={`group-${group}`}
-            label={`Variant group ${group}`}
-            variants={variants}
-          />
-        );
-      })}
+      {getVariantGroups(product).map(({ type, options }) => (
+        <ProductVariantsGroup
+          key={type.id}
+          name={type.name}
+          label={type.label}
+          value={selection[type.name]}
+          onChange={(value) => onChange({ [type.name]: value })}
+          variants={options.map((option) => ({
+            value: option.value,
+            label: option.label,
+            disabled: !isOptionAvailable(product, selection, type.name, option),
+          }))}
+        />
+      ))}
     </div>
   );
 };

@@ -12,6 +12,7 @@ import { CookiesBannerContainer } from '@/payload/blocks/advanced/cookies-banner
 import { FooterContainer } from '@/payload/blocks/layout/footer.container';
 import { HeaderContainer } from '@/payload/blocks/layout/header.container';
 import { Providers } from '@/providers';
+import { EcommerceProvider } from '@/providers/ecommerce';
 import { getPreferences } from '@/utils/nextjs/headers';
 import { toPageMetadata } from '@/utils/nextjs/metadata';
 import { cn } from '@/utils/tailwind';
@@ -25,7 +26,7 @@ const Layout = async ({ children, params }: LayoutProps<'/[locale]'>) => {
   if (!isLocale(locale)) return notFound();
 
   const { isEnabled } = await draftMode();
-  const { colorPreference, theme, scale, cookiesConsent } = await getPreferences();
+  const { colorPreference, theme, scale, cookiesConsent, currency } = await getPreferences();
   const themeColorPreference = getThemeConfig(theme, colorPreference).colorPreference;
   const htmlProps = {
     lang: locale,
@@ -56,18 +57,20 @@ const Layout = async ({ children, params }: LayoutProps<'/[locale]'>) => {
       </head>
       <body className={cn('bg-background text-foreground', 'flex flex-col', 'min-h-[100vh]')}>
         <Providers {...providersProps}>
-          <SkipLinkContainer />
-          <AdminBar adminBarProps={{ preview: isEnabled }} />
-          <HeaderContainer locale={locale} />
-          <main
-            className={cn('flex-grow my-20 grid content-start gap-20', 'outline-none')}
-            id="main"
-            tabIndex={-1} // skip link
-          >
-            {children}
-          </main>
-          <FooterContainer locale={locale} />
-          {renderGtm()}
+          <EcommerceProvider locale={locale} currency={currency}>
+            <SkipLinkContainer />
+            <AdminBar adminBarProps={{ preview: isEnabled }} />
+            <HeaderContainer locale={locale} />
+            <main
+              className={cn('flex-grow my-20 grid content-start gap-20', 'outline-none')}
+              id="main"
+              tabIndex={-1} // skip link
+            >
+              {children}
+            </main>
+            <FooterContainer locale={locale} />
+            {renderGtm()}
+          </EcommerceProvider>
         </Providers>
       </body>
     </html>

@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload';
 
 import type { AdminTranslations } from '@/config/store/locales.config';
-import { admin, adminOrSelf } from '@/payload/utils/access';
+import { admin, adminFieldLevel, adminOrSelf, anyone, hasRole } from '@/payload/utils/access';
 
 const Users: CollectionConfig = {
   slug: 'users',
@@ -10,7 +10,8 @@ const Users: CollectionConfig = {
     plural: ({ t }: { t: AdminTranslations }) => t('collections:users:plural'),
   },
   access: {
-    create: admin,
+    admin: ({ req: { user } }) => hasRole(user, 'admin', 'editor'),
+    create: anyone,
     read: adminOrSelf,
     update: adminOrSelf,
     delete: admin,
@@ -39,11 +40,10 @@ const Users: CollectionConfig = {
       label: ({ t }: { t: AdminTranslations }) => t('fields:role:plural'),
       hasMany: true,
       defaultValue: ['user'],
-      // access: {
-      //   create: admin,
-      //   read: admin,
-      //   update: admin,
-      // },
+      access: {
+        create: adminFieldLevel,
+        update: adminFieldLevel,
+      },
       options: [
         {
           label: ({ t }: { t: AdminTranslations }) => t('enums:role:user'),
@@ -58,6 +58,20 @@ const Users: CollectionConfig = {
           value: 'admin',
         },
       ],
+    },
+    {
+      name: 'orders',
+      type: 'join',
+      collection: 'orders',
+      on: 'customer',
+      admin: { allowCreate: false },
+    },
+    {
+      name: 'cart',
+      type: 'join',
+      collection: 'carts',
+      on: 'customer',
+      admin: { allowCreate: false },
     },
   ],
   timestamps: true,
