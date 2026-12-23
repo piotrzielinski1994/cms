@@ -1,3 +1,4 @@
+/// <reference types="vitest/globals" />
 declare module '@payloadcms/next/css';
 declare module 'responsive-loader/sharp.js';
 declare module '*!rl' {

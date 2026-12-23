@@ -6,6 +6,20 @@ import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { NumberInput } from './number-input';
 
+const ControlledComponent = (props: ComponentProps<typeof NumberInput>) => {
+  const [value, setValue] = useState(props.value);
+  return (
+    <NumberInput
+      {...props}
+      value={value}
+      onChange={(e) => {
+        const value = parseFloat(e.target.value);
+        setValue(Number.isNaN(value) ? undefined : value);
+      }}
+    />
+  );
+};
+
 describe('NumberInput', () => {
   const defaultProps = {
     name: 'name',
@@ -13,20 +27,6 @@ describe('NumberInput', () => {
     label: 'Label',
     t: { increment: 'Increment', decrement: 'Decrement' },
   } satisfies ComponentProps<typeof NumberInput>;
-
-  const ControlledComponent = (props: ComponentProps<typeof NumberInput>) => {
-    const [value, setValue] = useState(props.value);
-    return (
-      <NumberInput
-        {...props}
-        value={value}
-        onChange={(e) => {
-          const value = parseFloat(e.target.value);
-          setValue(Number.isNaN(value) ? undefined : value);
-        }}
-      />
-    );
-  };
 
   it('should have no accessibility violations', async () => {
     const { container } = render(<NumberInput {...defaultProps} value={123} />);

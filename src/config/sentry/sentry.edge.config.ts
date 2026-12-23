@@ -5,7 +5,6 @@ if (clientEnv.sentryDsn) {
   init({
     dsn: clientEnv.sentryDsn,
     tracesSampleRate: 1,
-    sendDefaultPii: true,
     debug: clientEnv.internal.nodeEnv === 'development',
   });
 }

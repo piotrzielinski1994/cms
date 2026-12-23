@@ -16,12 +16,9 @@ import meta, { Testimonials as TestimonialsStory } from './testimonials.stories'
 // hooks inside Render during the wrapper's own render phase (mirroring how
 // Storybook itself calls `render(args, context)`).
 type StoryRender = (args: Record<string, unknown>, context: unknown) => ReactElement;
-const renderStory = (args: Record<string, unknown>) => {
-  const Render = TestimonialsStory.render as StoryRender;
-  const Wrapper = (props: Record<string, unknown>) =>
-    Render(props, { globals: { theme: 'light' } });
-  return render(withProviders(<Wrapper {...args} />));
-};
+const Render = TestimonialsStory.render as StoryRender;
+const Wrapper = (props: Record<string, unknown>) => Render(props, { globals: { theme: 'light' } });
+const renderStory = (args: Record<string, unknown>) => render(withProviders(<Wrapper {...args} />));
 
 describe('Testimonials story', () => {
   it('should be titled "Sections/Testimonials"', () => {

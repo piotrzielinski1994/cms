@@ -5,6 +5,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { Checkbox } from './checkbox';
 
+const ControlledComponent = (props: ComponentProps<typeof Checkbox>) => {
+  const [isChecked, setIsChecked] = useState<boolean>(props.checked ?? false);
+  return (
+    <Checkbox
+      {...props}
+      checked={isChecked}
+      onChange={(e) => {
+        setIsChecked(e.currentTarget.checked);
+        props.onChange?.(e);
+      }}
+    />
+  );
+};
+
 describe('Checkbox', () => {
   const defaultProps = {
     name: 'name',
@@ -12,20 +26,6 @@ describe('Checkbox', () => {
     label: 'Label',
     onChange: vi.fn(),
   } satisfies ComponentProps<typeof Checkbox>;
-
-  const ControlledComponent = (props: ComponentProps<typeof Checkbox>) => {
-    const [isChecked, setIsChecked] = useState<boolean>(props.checked ?? false);
-    return (
-      <Checkbox
-        {...props}
-        checked={isChecked}
-        onChange={(e) => {
-          setIsChecked(e.currentTarget.checked);
-          props.onChange?.(e);
-        }}
-      />
-    );
-  };
 
   beforeEach(() => {
     vi.resetAllMocks();

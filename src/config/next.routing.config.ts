@@ -1,6 +1,5 @@
 import { createNavigation } from 'next-intl/navigation';
 import { defineRouting } from 'next-intl/routing';
-import { getRequestConfig } from 'next-intl/server';
 import type { TypedLocale } from 'payload';
 import { contentLocales, defaultContentLocale, translations } from '@/config/store/locales.config';
 
@@ -23,15 +22,4 @@ const routing = defineRouting({
 
 const { Link, redirect, usePathname, useRouter } = createNavigation(routing);
 
-const request = getRequestConfig(async ({ requestLocale }) => {
-  let locale = (await requestLocale) as TypedLocale;
-
-  if (!locale || !routing.locales.includes(locale)) {
-    locale = routing.defaultLocale;
-  }
-
-  return { locale, messages: translations[locale] };
-});
-
 export { Link, redirect, routing, usePathname, useRouter };
-export default request;

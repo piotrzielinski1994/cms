@@ -1,6 +1,6 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
 import { withPayload } from '@payloadcms/next/withPayload';
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { pipe } from 'ramda';
@@ -9,7 +9,7 @@ import { clientEnv } from '@/config/env.client.config';
 import { serverEnv } from '@/config/env.server.config';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
-const withNextIntl = createNextIntlPlugin('./src/config/next.routing.config.ts');
+const withNextIntl = createNextIntlPlugin('./src/config/next.request.config.ts');
 const withSentry = (config: NextConfig) => {
   return withSentryConfig(config, {
     org: serverEnv.sentry.org,
