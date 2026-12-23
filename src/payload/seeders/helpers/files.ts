@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import configPromise from '@payload-config';
 import type { StaticImageData } from 'next/image';
 import { getPayload } from 'payload';
@@ -8,6 +9,13 @@ import type { Config, Image } from '@/payload.types';
 
 type ImageToCreate = Omit<Image, 'createdAt' | 'id' | 'updatedAt'>;
 
+// `npm run seed` imports images as file URLs, the Next.js seed route as public paths.
+const readImage = async (src: string) => {
+  if (src.startsWith('file:')) return readFile(new URL(src));
+  const response = await fetch(`${clientEnv.publicUrl}${src}`);
+  return Buffer.from(await response.arrayBuffer());
+};
+
 const createImage = async (
   imageFile: StaticImageData,
   mainLocaleImage: ImageToCreate,
@@ -16,9 +24,7 @@ const createImage = async (
   ) => Omit<Record<Config['locale'], ImageToCreate>, typeof defaultContentLocale>,
 ) => {
   const payload = await getPayload({ config: configPromise });
-  const response = await fetch(`${clientEnv.publicUrl}${imageFile.src}`);
-  const arrayBuffer = await response.arrayBuffer();
-  const data = Buffer.from(arrayBuffer);
+  const data = await readImage(imageFile.src);
 
   const uploadedImage = await payload.create({
     collection: 'images',

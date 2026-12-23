@@ -22,8 +22,18 @@ const users: RequiredDataFromCollectionSlug<'users'>[] = [
 ];
 
 const seedUsers = async (payload: Payload) => {
+  const existing = await payload.find({
+    collection: 'users',
+    depth: 0,
+    pagination: false,
+    where: { email: { in: users.map((it) => it.email) } },
+    select: { email: true },
+  });
+  const existingEmails = existing.docs.map((it) => it.email);
   return Promise.all(
-    users.map((it) => payload.create({ collection: 'users', depth: 0, data: it })),
+    users
+      .filter((it) => !existingEmails.includes(it.email))
+      .map((it) => payload.create({ collection: 'users', depth: 0, data: it })),
   );
 };
 

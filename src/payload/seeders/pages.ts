@@ -6,6 +6,12 @@ import { createImage } from './helpers/files';
 import { createPage } from './helpers/pages';
 
 const seedPages = async (payload: Payload) => {
+  const existing = await payload.count({ collection: 'pages' });
+  if (existing.totalDocs > 0) {
+    payload.logger.info('Pages already seeded, skipping.');
+    return [];
+  }
+
   const defaultImage = await createImage(
     placeholderWebp,
     {

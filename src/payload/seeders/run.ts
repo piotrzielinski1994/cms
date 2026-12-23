@@ -1,7 +1,7 @@
 import configPromise from '@payload-config';
 import { getPayload } from 'payload';
-import { seedProducts } from './products';
+import { seed } from '.';
 
 const payload = await getPayload({ config: configPromise });
-await seedProducts(payload);
+await seed({ payload });
 process.exit(0);

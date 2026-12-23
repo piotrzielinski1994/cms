@@ -4,6 +4,7 @@ import type { Options } from 'payload/dist/globals/operations/local/update.js';
 import { toPairs } from 'ramda';
 import { defaultContentLocale } from '@/config/store/locales.config';
 import type { Config } from '@/payload.types';
+import { seedContext } from './context';
 
 const createGlobal = async <T extends GlobalSlug>(
   payload: Payload,
@@ -13,12 +14,13 @@ const createGlobal = async <T extends GlobalSlug>(
   ) => Omit<Record<Config['locale'], Options<T, SelectType>>, typeof defaultContentLocale>,
 ) => {
   const global = await payload.updateGlobal({
+    context: seedContext,
     locale: defaultContentLocale,
     ...mainLocaleGlobal,
   });
 
   for (const [locale, data] of toPairs(getLocalizedGlobals(global))) {
-    await payload.updateGlobal({ ...data, locale });
+    await payload.updateGlobal({ ...data, locale, context: seedContext });
   }
 
   return global;

@@ -1,13 +1,17 @@
 ## Local development
 
+Set `STRIPE_SECRET_KEY` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (Stripe test mode) in `.env`.
+
 ```bash
 cp .env.example .env
 nvm use
 npm i
-docker compose up -d
-npm run build
+npm run start:db
+npm run seed
 npm start
 ```
+
+`npm run seed` creates users, pages, layout and products, and skips what already exists.
 
 ### Other
 

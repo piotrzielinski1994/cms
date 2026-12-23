@@ -45,23 +45,25 @@ const seedLayoutItems = async (payload: Payload) => {
   const restNavItems = untypedRestNavItems as Record<Config['locale'], Header['navItems']>;
 
   const layoutElements = ['header', 'footer'] satisfies GlobalSlug[];
-  return layoutElements.map((slug) => {
-    return createGlobal(
-      payload,
-      { slug, data: { navItems: mainLocaleNavItems } },
-      (g: DataFromGlobalSlug<typeof slug>) => ({
-        pl: {
-          slug,
-          data: {
-            navItems: (restNavItems.pl ?? []).map((navItem, idx) => ({
-              ...navItem,
-              id: g.navItems?.[idx].id,
-            })),
+  return Promise.all(
+    layoutElements.map((slug) => {
+      return createGlobal(
+        payload,
+        { slug, data: { navItems: mainLocaleNavItems } },
+        (g: DataFromGlobalSlug<typeof slug>) => ({
+          pl: {
+            slug,
+            data: {
+              navItems: (restNavItems.pl ?? []).map((navItem, idx) => ({
+                ...navItem,
+                id: g.navItems?.[idx].id,
+              })),
+            },
           },
-        },
-      }),
-    );
-  });
+        }),
+      );
+    }),
+  );
 };
 
 export { seedLayoutItems };
