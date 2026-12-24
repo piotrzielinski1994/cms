@@ -9,12 +9,14 @@ import { ButtonLink } from '@/components/basic/button/button';
 import { Container } from '@/components/basic/container/container';
 import { Section } from '@/components/basic/section/section';
 import { useRouter } from '@/config/next.routing.config';
+import { useShopPaths } from '@/features/shop/shop-paths.context';
 import { toOrderPath } from '../payment-form/payment-form';
 
 const ConfirmOrder = () => {
   const t = useTranslations('frontend.checkout');
   const searchParams = useSearchParams();
   const router = useRouter();
+  const shopPaths = useShopPaths();
   const { cart, clearCart } = useCart();
   const { confirmOrder } = usePayments();
   const isConfirming = useRef(false);
@@ -26,7 +28,7 @@ const ConfirmOrder = () => {
 
   useEffect(() => {
     if (!paymentIntentID) {
-      router.replace('/checkout');
+      router.replace(shopPaths.checkout);
       return;
     }
     if (isFailed || !cart?.items?.length || isConfirming.current) return;
@@ -34,12 +36,14 @@ const ConfirmOrder = () => {
     confirmOrder('stripe', { additionalData: { paymentIntentID, customerEmail: email } })
       .then(async (result) => {
         await clearCart();
-        router.replace(toOrderPath(result as { orderID?: string; accessToken?: string }, email));
+        router.replace(
+          toOrderPath(shopPaths.order, result as { orderID?: string; accessToken?: string }, email),
+        );
       })
       .catch((err: unknown) => {
         setError(t('errors.confirm', { message: err instanceof Error ? err.message : '' }));
       });
-  }, [cart, clearCart, confirmOrder, email, isFailed, paymentIntentID, router, t]);
+  }, [cart, clearCart, confirmOrder, email, isFailed, paymentIntentID, router, shopPaths, t]);
 
   return (
     <Section>
@@ -47,7 +51,7 @@ const ConfirmOrder = () => {
         {isFailed || error ? (
           <>
             <Alert type="error">{error ?? t('errors.initiate')}</Alert>
-            <ButtonLink href="/checkout">{t('title')}</ButtonLink>
+            <ButtonLink href={shopPaths.checkout}>{t('title')}</ButtonLink>
           </>
         ) : (
           <p role="status">{t('confirming')}</p>

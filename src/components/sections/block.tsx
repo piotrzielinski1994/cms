@@ -16,6 +16,18 @@ import { ImageBlocksContainer } from '@/payload/blocks/sections/image-blocks/ima
 import { imageBlocksSectionPayloadConfig } from '@/payload/blocks/sections/image-blocks/image-blocks.payload';
 import { TestimonialsContainer } from '@/payload/blocks/sections/testimonials/testimonials.container';
 import { testimonialsSectionPayloadConfig } from '@/payload/blocks/sections/testimonials/testimonials.payload';
+import { CheckoutBlockContainer } from '@/payload/blocks/shop/checkout/checkout.container';
+import { checkoutBlockPayloadConfig } from '@/payload/blocks/shop/checkout/checkout.payload';
+import { ConfirmOrderBlockContainer } from '@/payload/blocks/shop/confirm-order/confirm-order.container';
+import { confirmOrderBlockPayloadConfig } from '@/payload/blocks/shop/confirm-order/confirm-order.payload';
+import { CreateAccountBlockContainer } from '@/payload/blocks/shop/create-account/create-account.container';
+import { createAccountBlockPayloadConfig } from '@/payload/blocks/shop/create-account/create-account.payload';
+import { LoginBlockContainer } from '@/payload/blocks/shop/login/login.container';
+import { loginBlockPayloadConfig } from '@/payload/blocks/shop/login/login.payload';
+import { OrderBlockContainer } from '@/payload/blocks/shop/order/order.container';
+import { orderBlockPayloadConfig } from '@/payload/blocks/shop/order/order.payload';
+import { ProductsBlockContainer } from '@/payload/blocks/shop/products/products.container';
+import { productsBlockPayloadConfig } from '@/payload/blocks/shop/products/products.payload';
 import type { Page } from '@/payload.types';
 
 type RenderBlocksProps = {
@@ -32,6 +44,12 @@ const blockComponents = {
   [testimonialsSectionPayloadConfig.slug]: TestimonialsContainer,
   [featuresSectionPayloadConfig.slug]: FeaturesContainer,
   [contentSectionPayloadConfig.slug]: ContentContainer,
+  [productsBlockPayloadConfig.slug]: ProductsBlockContainer,
+  [checkoutBlockPayloadConfig.slug]: CheckoutBlockContainer,
+  [confirmOrderBlockPayloadConfig.slug]: ConfirmOrderBlockContainer,
+  [loginBlockPayloadConfig.slug]: LoginBlockContainer,
+  [createAccountBlockPayloadConfig.slug]: CreateAccountBlockContainer,
+  [orderBlockPayloadConfig.slug]: OrderBlockContainer,
 };
 
 const RenderBlocks = ({ blocks }: RenderBlocksProps) => {

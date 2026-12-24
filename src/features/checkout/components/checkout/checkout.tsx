@@ -13,6 +13,7 @@ import { clientEnv } from '@/config/env.client.config';
 import { Link, useRouter } from '@/config/next.routing.config';
 import { logout, useMe } from '@/features/account/utils/me.hooks';
 import { usePriceFormatter } from '@/features/products/utils/price.hooks';
+import { useShopPaths } from '@/features/shop/shop-paths.context';
 import { useThemeStore } from '@/store/theme';
 import { AddressForm, type AddressFormValues } from '../address-form/address-form';
 import { OrderSummary } from '../order-summary/order-summary';
@@ -40,6 +41,7 @@ const Checkout = () => {
   const tOrder = useTranslations('frontend.order');
   const locale = useLocale();
   const router = useRouter();
+  const shopPaths = useShopPaths();
   const me = useMe();
   const { onLogout } = useEcommerce();
   const { cart } = useCart();
@@ -111,7 +113,7 @@ const Checkout = () => {
         <Container className="grid gap-4 justify-items-start">
           <h1 className="text-3xl font-semibold">{t('title')}</h1>
           <p>{t('empty')}</p>
-          <ButtonLink href="/products">{tOrder('continueShopping')}</ButtonLink>
+          <ButtonLink href={shopPaths.products}>{tOrder('continueShopping')}</ButtonLink>
         </Container>
       </Section>
     );
@@ -135,7 +137,10 @@ const Checkout = () => {
             ) : (
               <p>
                 {t('guestInfo')}{' '}
-                <Link href="/login?redirect=/checkout" className="underline">
+                <Link
+                  href={`${shopPaths.login}?redirect=${encodeURIComponent(shopPaths.checkout)}`}
+                  className="underline"
+                >
                   {t('login')}
                 </Link>
                 .

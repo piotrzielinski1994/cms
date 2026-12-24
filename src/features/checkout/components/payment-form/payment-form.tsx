@@ -8,6 +8,8 @@ import { Alert } from '@/components/basic/alert/alert';
 import { Button } from '@/components/basic/button/button';
 import { useRouter } from '@/config/next.routing.config';
 import { defaultContentLocale } from '@/config/store/locales.config';
+import { useShopPaths } from '@/features/shop/shop-paths.context';
+import { joinPath } from '@/utils/url';
 import type { AddressFormValues } from '../address-form/address-form';
 
 type PaymentFormProps = {
@@ -17,10 +19,10 @@ type PaymentFormProps = {
 
 type ConfirmResult = { orderID?: string; accessToken?: string };
 
-const toOrderPath = (result: ConfirmResult, email: string) => {
+const toOrderPath = (orderPath: string, result: ConfirmResult, email: string) => {
   const query = new URLSearchParams({ email });
   if (result.accessToken) query.set('accessToken', result.accessToken);
-  return `/orders/${result.orderID}?${query.toString()}`;
+  return `${joinPath(orderPath, result.orderID ?? '')}?${query.toString()}`;
 };
 
 const PaymentForm = ({ address, onProcessing }: PaymentFormProps) => {
@@ -29,6 +31,7 @@ const PaymentForm = ({ address, onProcessing }: PaymentFormProps) => {
   const stripe = useStripe();
   const elements = useElements();
   const router = useRouter();
+  const shopPaths = useShopPaths();
   const { clearCart } = useCart();
   const { confirmOrder } = usePayments();
   const [error, setError] = useState<string>();
@@ -42,7 +45,10 @@ const PaymentForm = ({ address, onProcessing }: PaymentFormProps) => {
     onProcessing(true);
 
     const localePrefix = locale === defaultContentLocale ? '' : `/${locale}`;
-    const returnUrl = new URL(`${localePrefix}/checkout/confirm-order`, window.location.origin);
+    const returnUrl = new URL(
+      `${localePrefix}${shopPaths['confirm-order']}`,
+      window.location.origin,
+    );
     returnUrl.searchParams.set('email', address.email);
 
     const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
@@ -79,7 +85,7 @@ const PaymentForm = ({ address, onProcessing }: PaymentFormProps) => {
         additionalData: { paymentIntentID: paymentIntent.id, customerEmail: address.email },
       })) as ConfirmResult;
       await clearCart();
-      router.push(toOrderPath(result, address.email));
+      router.push(toOrderPath(shopPaths.order, result, address.email));
     } catch (err) {
       setError(t('errors.confirm', { message: err instanceof Error ? err.message : '' }));
       setIsLoading(false);

@@ -46,12 +46,9 @@ const queryProduct = async (slug: string, locale: Locale) => {
     overrideAccess: draft,
     select: { slug: true },
   });
-  const slugs = (localized.slug ?? {}) as unknown as Partial<Record<Locale, string>>;
-  const pathPerLocale = Object.fromEntries(
-    Object.entries(slugs).map(([key, value]) => [key, `/products/${value}`]),
-  );
+  const slugPerLocale = (localized.slug ?? {}) as unknown as Partial<Record<Locale, string>>;
 
-  return { product, pathPerLocale };
+  return { product, slugPerLocale };
 };
 
 export { queryProduct, queryProducts };

@@ -1,8 +1,11 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import type { Locale } from 'next-intl';
+import type { SHOP_PATHS_TAG } from '@/features/shop/shop-paths.queries';
 import type { GlobalRevalidationTag } from '@/payload/utils/globals';
 
-const rebuildTag = (tag: GlobalRevalidationTag | 'sitemap' | 'redirects'): void => {
+const rebuildTag = (
+  tag: GlobalRevalidationTag | 'sitemap' | 'redirects' | typeof SHOP_PATHS_TAG,
+): void => {
   return revalidateTag(tag, 'max');
 };
 

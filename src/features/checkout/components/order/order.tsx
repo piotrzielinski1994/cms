@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { ButtonLink } from '@/components/basic/button/button';
 import { Container } from '@/components/basic/container/container';
 import { Section } from '@/components/basic/section/section';
+import { getShopPaths } from '@/features/shop/shop-paths.queries';
 import type { Order as OrderDoc, Product, Variant, VariantOption } from '@/payload.types';
 
 type OrderProps = {
@@ -16,6 +17,7 @@ const asObject = <T,>(value: unknown) =>
 const Order = async ({ order, locale }: OrderProps) => {
   const t = await getTranslations({ locale, namespace: 'frontend.order' });
   const format = await getFormatter({ locale });
+  const shopPaths = await getShopPaths(locale);
   const money = (amount?: number | null) =>
     typeof amount === 'number' && order.currency
       ? format.number(amount / 100, { style: 'currency', currency: order.currency })
@@ -86,7 +88,7 @@ const Order = async ({ order, locale }: OrderProps) => {
             </address>
           </section>
         )}
-        <ButtonLink href="/products" className="justify-self-start">
+        <ButtonLink href={shopPaths.products} className="justify-self-start">
           {t('continueShopping')}
         </ButtonLink>
       </Container>
@@ -94,4 +96,15 @@ const Order = async ({ order, locale }: OrderProps) => {
   );
 };
 
-export { Order };
+const OrderNotFound = async ({ locale }: Pick<OrderProps, 'locale'>) => {
+  const t = await getTranslations({ locale, namespace: 'frontend.order' });
+  return (
+    <Section>
+      <Container>
+        <p>{t('notFound')}</p>
+      </Container>
+    </Section>
+  );
+};
+
+export { Order, OrderNotFound };

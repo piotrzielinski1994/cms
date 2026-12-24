@@ -203,6 +203,12 @@ export interface Page {
     | TestimonialsBlock
     | FeaturesBlock
     | ContentBlock
+    | ProductsBlock
+    | CheckoutBlock
+    | ConfirmOrderBlock
+    | LoginBlock
+    | CreateAccountBlock
+    | OrderBlock
   )[];
   seo?: {
     title?: string | null;
@@ -444,6 +450,60 @@ export interface ContentBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProductsBlock".
+ */
+export interface ProductsBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'products';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CheckoutBlock".
+ */
+export interface CheckoutBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'checkout';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ConfirmOrderBlock".
+ */
+export interface ConfirmOrderBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'confirm-order';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LoginBlock".
+ */
+export interface LoginBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'login';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CreateAccountBlock".
+ */
+export interface CreateAccountBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'create-account';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "OrderBlock".
+ */
+export interface OrderBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'order';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1119,6 +1179,12 @@ export interface PagesSelect<T extends boolean = true> {
         testimonials?: T | TestimonialsBlockSelect<T>;
         features?: T | FeaturesBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        products?: T | ProductsBlockSelect<T>;
+        checkout?: T | CheckoutBlockSelect<T>;
+        'confirm-order'?: T | ConfirmOrderBlockSelect<T>;
+        login?: T | LoginBlockSelect<T>;
+        'create-account'?: T | CreateAccountBlockSelect<T>;
+        order?: T | OrderBlockSelect<T>;
       };
   seo?:
     | T
@@ -1296,6 +1362,54 @@ export interface ContentBlockSelect<T extends boolean = true> {
   heading?: T;
   subheading?: T;
   content?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProductsBlock_select".
+ */
+export interface ProductsBlockSelect<T extends boolean = true> {
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CheckoutBlock_select".
+ */
+export interface CheckoutBlockSelect<T extends boolean = true> {
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ConfirmOrderBlock_select".
+ */
+export interface ConfirmOrderBlockSelect<T extends boolean = true> {
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LoginBlock_select".
+ */
+export interface LoginBlockSelect<T extends boolean = true> {
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CreateAccountBlock_select".
+ */
+export interface CreateAccountBlockSelect<T extends boolean = true> {
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "OrderBlock_select".
+ */
+export interface OrderBlockSelect<T extends boolean = true> {
   id?: T;
   blockName?: T;
 }

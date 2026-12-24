@@ -3,9 +3,11 @@
 import { useTranslations } from 'next-intl';
 import { ButtonLink } from '@/components/basic/button/button';
 import { Image } from '@/components/basic/image/image';
+import { useShopPaths } from '@/features/shop/shop-paths.context';
 import type { Image as ImageDoc, Product } from '@/payload.types';
 import type { HtmlProps } from '@/utils/html/html.types';
 import { cn } from '@/utils/tailwind';
+import { joinPath } from '@/utils/url';
 import { getPriceRange } from '../../../utils/price';
 import { usePriceFormatter } from '../../../utils/price.hooks';
 
@@ -17,6 +19,7 @@ type ProductCardProps = HtmlProps<'div'> & {
 const ProductCard = ({ product, layout = 'grid', className, ...props }: ProductCardProps) => {
   const t = useTranslations('frontend.product');
   const { currency, formatRange } = usePriceFormatter();
+  const shopPaths = useShopPaths();
   const image = product.gallery?.[0]?.image as ImageDoc | undefined;
 
   return (
@@ -44,7 +47,9 @@ const ProductCard = ({ product, layout = 'grid', className, ...props }: ProductC
           <h2 className="font-semibold">{product.title}</h2>
           <span suppressHydrationWarning>{formatRange(getPriceRange(product, currency))}</span>
         </div>
-        <ButtonLink href={`/products/${product.slug}`}>{t('buyNow')}</ButtonLink>
+        <ButtonLink href={joinPath(shopPaths.products, product.slug ?? '')}>
+          {t('buyNow')}
+        </ButtonLink>
       </div>
     </div>
   );

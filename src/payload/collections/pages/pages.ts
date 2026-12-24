@@ -18,6 +18,12 @@ import { contactUsSectionPayloadConfig } from '@/payload/blocks/sections/form/co
 import { hero1SectionPayloadConfig } from '@/payload/blocks/sections/hero/hero-1/hero-1.payload';
 import { imageBlocksSectionPayloadConfig } from '@/payload/blocks/sections/image-blocks/image-blocks.payload';
 import { testimonialsSectionPayloadConfig } from '@/payload/blocks/sections/testimonials/testimonials.payload';
+import { checkoutBlockPayloadConfig } from '@/payload/blocks/shop/checkout/checkout.payload';
+import { confirmOrderBlockPayloadConfig } from '@/payload/blocks/shop/confirm-order/confirm-order.payload';
+import { createAccountBlockPayloadConfig } from '@/payload/blocks/shop/create-account/create-account.payload';
+import { loginBlockPayloadConfig } from '@/payload/blocks/shop/login/login.payload';
+import { orderBlockPayloadConfig } from '@/payload/blocks/shop/order/order.payload';
+import { productsBlockPayloadConfig } from '@/payload/blocks/shop/products/products.payload';
 import { createSlugField } from '@/payload/fields/slug/slug';
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt';
 import { authenticated, authenticatedOrPublished } from '@/payload/utils/access';
@@ -97,6 +103,12 @@ const Pages: CollectionConfig<'pages'> = {
                 testimonialsSectionPayloadConfig,
                 featuresSectionPayloadConfig,
                 contentSectionPayloadConfig,
+                productsBlockPayloadConfig,
+                checkoutBlockPayloadConfig,
+                confirmOrderBlockPayloadConfig,
+                loginBlockPayloadConfig,
+                createAccountBlockPayloadConfig,
+                orderBlockPayloadConfig,
               ],
               required: true,
               admin: {

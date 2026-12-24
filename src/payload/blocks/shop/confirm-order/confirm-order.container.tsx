@@ -1,10 +1,7 @@
-import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ConfirmOrder } from '@/features/checkout/components/confirm-order/confirm-order';
 
-const metadata: Metadata = { robots: { index: false } };
-
-const ConfirmOrderPage = () => {
+const ConfirmOrderBlockContainer = () => {
   return (
     <Suspense>
       <ConfirmOrder />
@@ -12,5 +9,4 @@ const ConfirmOrderPage = () => {
   );
 };
 
-export { metadata };
-export default ConfirmOrderPage;
+export { ConfirmOrderBlockContainer };

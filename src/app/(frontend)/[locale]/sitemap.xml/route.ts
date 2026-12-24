@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 import type { Locale } from 'next-intl';
 import { getServerSideSitemap } from 'next-sitemap';
 import { getPayload } from 'payload';
+import { privateShopBlockTypes } from '@/features/shop/shop-paths.config';
 import config from '@/payload/payload.config';
 import type { LocalizedRoute } from '@/utils/nextjs/types';
 
@@ -15,7 +16,10 @@ const getSitemap = unstable_cache(
       draft: false,
       limit: 1000,
       pagination: false,
-      where: { _status: { equals: 'published' } },
+      where: {
+        _status: { equals: 'published' },
+        'sections.blockType': { not_in: privateShopBlockTypes },
+      },
       select: {
         path: true,
         breadcrumbs: true,

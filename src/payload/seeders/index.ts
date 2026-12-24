@@ -2,6 +2,7 @@ import type { Payload, PayloadRequest } from 'payload';
 import { seedLayoutItems } from './layout';
 import { seedPages } from './pages';
 import { seedProducts } from './products';
+import { seedShopPages } from './shop-pages';
 import { seedUsers } from './users';
 
 const seed = async ({ payload }: { payload: Payload; req?: PayloadRequest }) => {
@@ -9,6 +10,7 @@ const seed = async ({ payload }: { payload: Payload; req?: PayloadRequest }) => 
 
   await seedUsers(payload);
   await seedPages(payload);
+  await seedShopPages(payload);
   await seedLayoutItems(payload);
   await seedProducts(payload);
 

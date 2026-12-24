@@ -14,6 +14,7 @@ import Form from '@/components/basic/form/root/form';
 import { TextInputContainer } from '@/components/basic/form/text-input/text-input.container';
 import { Section } from '@/components/basic/section/section';
 import { Link, useRouter } from '@/config/next.routing.config';
+import { useShopPaths } from '@/features/shop/shop-paths.context';
 
 type AuthFormProps = {
   mode: 'login' | 'createAccount';
@@ -43,8 +44,8 @@ const postJson = (url: string, body: unknown) => {
   });
 };
 
-const toSafeRedirect = (value: string | null) => {
-  return value?.startsWith('/') && !value.startsWith('//') ? value : '/products';
+const toSafeRedirect = (value: string | null, fallback: string) => {
+  return value?.startsWith('/') && !value.startsWith('//') ? value : fallback;
 };
 
 const AuthForm = ({ mode }: AuthFormProps) => {
@@ -52,6 +53,7 @@ const AuthForm = ({ mode }: AuthFormProps) => {
   const id = useId();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const shopPaths = useShopPaths();
   const { onLogin } = useEcommerce();
   const [error, setError] = useState<string>();
   const isCreate = mode === 'createAccount';
@@ -60,7 +62,7 @@ const AuthForm = ({ mode }: AuthFormProps) => {
       (isCreate ? createAccountSchema : loginSchema) as typeof createAccountSchema,
     ),
   });
-  const redirect = toSafeRedirect(searchParams.get('redirect'));
+  const redirect = toSafeRedirect(searchParams.get('redirect'), shopPaths.products);
 
   const onSubmit = async (values: AuthValues) => {
     setError(undefined);
@@ -117,7 +119,7 @@ const AuthForm = ({ mode }: AuthFormProps) => {
           {isCreate ? t('haveAccount') : t('noAccount')}{' '}
           <Link
             className="underline"
-            href={`/${isCreate ? 'login' : 'create-account'}?redirect=${encodeURIComponent(redirect)}`}
+            href={`${shopPaths[isCreate ? 'login' : 'create-account']}?redirect=${encodeURIComponent(redirect)}`}
           >
             {isCreate ? t('login') : t('createAccount')}
           </Link>

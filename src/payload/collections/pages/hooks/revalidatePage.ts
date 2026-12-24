@@ -19,6 +19,7 @@ const revalidatePage: CollectionAfterChangeHook<Page> = ({
       rebuildTag(`global__${locale}__header`);
       rebuildTag(`global__${locale}__footer`);
       rebuildTag('sitemap');
+      rebuildTag('shop-paths');
     }
 
     // If the page was previously published, we need to revalidate the old path
@@ -30,6 +31,7 @@ const revalidatePage: CollectionAfterChangeHook<Page> = ({
 
       rebuildPath(oldPath);
       rebuildTag('sitemap');
+      rebuildTag('shop-paths');
     }
   }
   return doc;
@@ -39,6 +41,7 @@ const revalidateDelete: CollectionAfterDeleteHook<Page> = ({ doc, req: { context
   if (!context.disableRevalidate && isCollectionLocale(locale)) {
     rebuildPath(`/${locale}${doc.breadcrumbs?.at(-1)?.url ?? '/'}`);
     rebuildTag('sitemap');
+    rebuildTag('shop-paths');
   }
 
   return doc;

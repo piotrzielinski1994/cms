@@ -2,4 +2,8 @@ const toPath = (segments: string[]) => {
   return `/${segments.join('/')}`;
 };
 
-export { toPath };
+const joinPath = (base: string, ...segments: string[]) => {
+  return `${base.replace(/\/$/, '')}/${segments.map(encodeURIComponent).join('/')}`;
+};
+
+export { joinPath, toPath };

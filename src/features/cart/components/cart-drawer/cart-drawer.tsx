@@ -8,6 +8,7 @@ import { ButtonLink } from '@/components/basic/button/button';
 import { Image } from '@/components/basic/image/image';
 import { usePathname } from '@/config/next.routing.config';
 import { usePriceFormatter } from '@/features/products/utils/price.hooks';
+import { useShopPaths } from '@/features/shop/shop-paths.context';
 import { cn } from '@/utils/tailwind';
 import { useCartDrawer } from '../../store/cart-drawer';
 import { toCartItemView } from '../../utils/cart-item';
@@ -42,6 +43,7 @@ const CartDrawer = () => {
   const t = useTranslations('frontend');
   const ref = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
+  const shopPaths = useShopPaths();
   const { isOpen, setIsOpen } = useCartDrawer();
   const { cart, isLoading, incrementItem, decrementItem, removeItem } = useCart();
   const { currency, format } = usePriceFormatter();
@@ -158,7 +160,7 @@ const CartDrawer = () => {
                 <span>{t('cart.subtotal')}</span>
                 <span suppressHydrationWarning>{format(cart?.subtotal)}</span>
               </p>
-              <ButtonLink href="/checkout" className="text-center">
+              <ButtonLink href={shopPaths.checkout} className="text-center">
                 {t('cart.checkout')}
               </ButtonLink>
             </footer>

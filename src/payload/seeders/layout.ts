@@ -1,6 +1,7 @@
 import type { DataFromGlobalSlug, GlobalSlug, Payload } from 'payload';
 import { fromPairs } from 'ramda';
 import { contentLocales, defaultContentLocale } from '@/config/store/locales.config';
+import { privateShopBlockTypes } from '@/features/shop/shop-paths.config';
 import type { Config, Header, Page } from '@/payload.types';
 import { createGlobal } from './helpers/globals';
 
@@ -14,7 +15,9 @@ const seedLayoutItems = async (payload: Payload) => {
         draft: false,
         where: {
           parent: { not_equals: null },
+          'sections.blockType': { not_in: privateShopBlockTypes },
         },
+        sort: 'createdAt',
         select: {
           title: true,
         },

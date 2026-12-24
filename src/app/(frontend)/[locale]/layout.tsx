@@ -7,6 +7,8 @@ import { clientEnv } from '@/config/env.client.config';
 import { FontScaleConstants } from '@/config/store/font-scales.config';
 import { isLocale, LocalesConstants } from '@/config/store/locales.config';
 import { getThemeConfig, ThemeConstants } from '@/config/store/themes.config';
+import { ShopPathsProvider } from '@/features/shop/shop-paths.context';
+import { getShopPaths } from '@/features/shop/shop-paths.queries';
 import { AdminBar } from '@/payload/_old/components/AdminBar';
 import { CookiesBannerContainer } from '@/payload/blocks/advanced/cookies-banner/cookies-banner.container';
 import { FooterContainer } from '@/payload/blocks/layout/footer.container';
@@ -27,6 +29,7 @@ const Layout = async ({ children, params }: LayoutProps<'/[locale]'>) => {
 
   const { isEnabled } = await draftMode();
   const { colorPreference, theme, scale, cookiesConsent, currency } = await getPreferences();
+  const shopPaths = await getShopPaths(locale);
   const themeColorPreference = getThemeConfig(theme, colorPreference).colorPreference;
   const htmlProps = {
     lang: locale,
@@ -57,20 +60,22 @@ const Layout = async ({ children, params }: LayoutProps<'/[locale]'>) => {
       </head>
       <body className={cn('bg-background text-foreground', 'flex flex-col', 'min-h-[100vh]')}>
         <Providers {...providersProps}>
-          <EcommerceProvider locale={locale} currency={currency}>
-            <SkipLinkContainer />
-            <AdminBar adminBarProps={{ preview: isEnabled }} />
-            <HeaderContainer locale={locale} />
-            <main
-              className={cn('flex-grow my-20 grid content-start gap-20', 'outline-none')}
-              id="main"
-              tabIndex={-1} // skip link
-            >
-              {children}
-            </main>
-            <FooterContainer locale={locale} />
-            {renderGtm()}
-          </EcommerceProvider>
+          <ShopPathsProvider paths={shopPaths}>
+            <EcommerceProvider locale={locale} currency={currency}>
+              <SkipLinkContainer />
+              <AdminBar adminBarProps={{ preview: isEnabled }} />
+              <HeaderContainer locale={locale} />
+              <main
+                className={cn('flex-grow my-20 grid content-start gap-20', 'outline-none')}
+                id="main"
+                tabIndex={-1} // skip link
+              >
+                {children}
+              </main>
+              <FooterContainer locale={locale} />
+              {renderGtm()}
+            </EcommerceProvider>
+          </ShopPathsProvider>
         </Providers>
       </body>
     </html>
