@@ -14,7 +14,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical';
 import type { DefaultDocumentIDType, Where } from 'payload';
-import { translations } from '@/config/store/locales.config';
+import { type AdminTranslations, translations } from '@/config/store/locales.config';
 import { createSlugField } from '@/payload/fields/slug/slug';
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt';
 
@@ -87,10 +87,24 @@ const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({
               minRows: 1,
               fields: [
                 {
-                  name: 'image',
-                  type: 'upload',
-                  relationTo: 'images',
-                  required: true,
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'image',
+                      type: 'upload',
+                      relationTo: 'images',
+                      required: true,
+                      label: ({ t }: { t: AdminTranslations }) => t('common:default'),
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'darkImage',
+                      type: 'upload',
+                      relationTo: 'images',
+                      label: ({ t }: { t: AdminTranslations }) => t('common:dark'),
+                      admin: { width: '50%' },
+                    },
+                  ],
                 },
                 {
                   name: 'variantOption',

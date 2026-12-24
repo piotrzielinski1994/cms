@@ -10,9 +10,11 @@ import { useHeaderHeight } from '@/components/layout/header/header.hooks';
 import { AddToCart } from '@/features/products/components/basic/add-to-cart/add-to-cart';
 import { ProductPrice } from '@/features/products/components/basic/product-price/product-price';
 import { ProductVariants } from '@/features/products/components/basic/product-variants/product-variants';
-import type { Image, Product as ProductDoc } from '@/payload.types';
+import type { Product as ProductDoc } from '@/payload.types';
+import { usePrefersDark } from '@/store/theme';
 import { useQueryParams } from '@/utils/query-params/query-params.hooks';
 import { cn } from '@/utils/tailwind';
+import { toGalleryImage } from '../../../utils/images';
 import { getAmount, getPriceRange } from '../../../utils/price';
 import { usePriceFormatter } from '../../../utils/price.hooks';
 import { findVariant, getVariantGroups, toID } from '../../../utils/variants';
@@ -25,6 +27,7 @@ type ProductProps = {
 const Product = ({ product }: ProductProps) => {
   const t = useTranslations('frontend.product');
   const headerHeight = useHeaderHeight();
+  const prefersDark = usePrefersDark();
   const { currency, format, formatRange } = usePriceFormatter();
   const groups = useMemo(() => getVariantGroups(product), [product]);
   const queryParamsConfig = useMemo(
@@ -47,9 +50,8 @@ const Product = ({ product }: ProductProps) => {
       const optionID = toID(it.variantOption);
       return !optionID || !selectedOptionIDs.length || selectedOptionIDs.includes(optionID);
     })
-    .map((it) => it.image)
-    .filter((it): it is Image & { url: string } => typeof it === 'object' && Boolean(it.url))
-    .map((it) => ({ src: it.url, alt: it.alt }));
+    .map((it) => toGalleryImage(it, prefersDark))
+    .flatMap((it) => (it?.url ? [{ src: it.url, alt: it.alt }] : []));
 
   return (
     <Section>

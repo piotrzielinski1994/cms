@@ -9,6 +9,7 @@ import { Image } from '@/components/basic/image/image';
 import { usePathname } from '@/config/next.routing.config';
 import { usePriceFormatter } from '@/features/products/utils/price.hooks';
 import { useShopPaths } from '@/features/shop/shop-paths.context';
+import { usePrefersDark } from '@/store/theme';
 import { cn } from '@/utils/tailwind';
 import { useCartDrawer } from '../../store/cart-drawer';
 import { toCartItemView } from '../../utils/cart-item';
@@ -47,8 +48,9 @@ const CartDrawer = () => {
   const { isOpen, setIsOpen } = useCartDrawer();
   const { cart, isLoading, incrementItem, decrementItem, removeItem } = useCart();
   const { currency, format } = usePriceFormatter();
+  const prefersDark = usePrefersDark();
   const items = (cart?.items ?? [])
-    .map((it) => toCartItemView(it, currency))
+    .map((it) => toCartItemView(it, currency, prefersDark))
     .filter((it) => it !== undefined);
 
   useEffect(() => {

@@ -617,6 +617,7 @@ export interface Product {
   gallery?:
     | {
         image: string | Image;
+        darkImage?: (string | null) | Image;
         variantOption?: (string | null) | VariantOption;
         id?: string | null;
       }[]
@@ -1706,6 +1707,7 @@ export interface ProductsSelect<T extends boolean = true> {
     | T
     | {
         image?: T;
+        darkImage?: T;
         variantOption?: T;
         id?: T;
       };

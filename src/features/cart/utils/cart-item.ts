@@ -1,4 +1,5 @@
 import type { CurrencyCode } from '@/config/store/currencies.config';
+import { toGalleryImage } from '@/features/products/utils/images';
 import { getAmount } from '@/features/products/utils/price';
 import { optionIDsOf } from '@/features/products/utils/variants';
 import type { Cart, Image, Product, Variant, VariantOption } from '@/payload.types';
@@ -21,7 +22,11 @@ const asObject = <T>(value: unknown): T | undefined => {
   return value && typeof value === 'object' ? (value as T) : undefined;
 };
 
-const toCartItemView = (item: CartItem, currency: CurrencyCode): CartItemView | undefined => {
+const toCartItemView = (
+  item: CartItem,
+  currency: CurrencyCode,
+  prefersDark = false,
+): CartItemView | undefined => {
   const product = asObject<Product>(item.product);
   if (!product || !item.id) return undefined;
   const variant = asObject<Variant>(item.variant);
@@ -42,7 +47,7 @@ const toCartItemView = (item: CartItem, currency: CurrencyCode): CartItemView | 
       .join(' / '),
     quantity: item.quantity,
     unitPrice: getAmount(variant ?? product, currency),
-    image: asObject<Image>(galleryItem?.image),
+    image: toGalleryImage(galleryItem, prefersDark),
     stock: (variant ? variant.inventory : product.inventory) ?? 0,
   };
 };

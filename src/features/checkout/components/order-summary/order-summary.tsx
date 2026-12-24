@@ -5,14 +5,16 @@ import { useTranslations } from 'next-intl';
 import { Image } from '@/components/basic/image/image';
 import { toCartItemView } from '@/features/cart/utils/cart-item';
 import { usePriceFormatter } from '@/features/products/utils/price.hooks';
+import { usePrefersDark } from '@/store/theme';
 import { cn } from '@/utils/tailwind';
 
 const OrderSummary = ({ className }: { className?: string }) => {
   const t = useTranslations('frontend.checkout');
   const { cart } = useCart();
   const { currency, format } = usePriceFormatter();
+  const prefersDark = usePrefersDark();
   const items = (cart?.items ?? [])
-    .map((it) => toCartItemView(it, currency))
+    .map((it) => toCartItemView(it, currency, prefersDark))
     .filter((it) => it !== undefined);
 
   return (

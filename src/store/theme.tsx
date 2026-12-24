@@ -90,4 +90,6 @@ const ThemeListener = () => {
   return null;
 };
 
-export { ThemeProvider, useThemeStore };
+const usePrefersDark = () => useThemeStore().themeConfig.colorPreference === 'dark';
+
+export { ThemeProvider, usePrefersDark, useThemeStore };

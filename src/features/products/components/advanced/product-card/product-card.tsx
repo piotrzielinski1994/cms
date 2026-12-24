@@ -4,10 +4,12 @@ import { useTranslations } from 'next-intl';
 import { ButtonLink } from '@/components/basic/button/button';
 import { Image } from '@/components/basic/image/image';
 import { useShopPaths } from '@/features/shop/shop-paths.context';
-import type { Image as ImageDoc, Product } from '@/payload.types';
+import type { Product } from '@/payload.types';
+import { usePrefersDark } from '@/store/theme';
 import type { HtmlProps } from '@/utils/html/html.types';
 import { cn } from '@/utils/tailwind';
 import { joinPath } from '@/utils/url';
+import { toGalleryImage } from '../../../utils/images';
 import { getPriceRange } from '../../../utils/price';
 import { usePriceFormatter } from '../../../utils/price.hooks';
 
@@ -20,7 +22,7 @@ const ProductCard = ({ product, layout = 'grid', className, ...props }: ProductC
   const t = useTranslations('frontend.product');
   const { currency, formatRange } = usePriceFormatter();
   const shopPaths = useShopPaths();
-  const image = product.gallery?.[0]?.image as ImageDoc | undefined;
+  const image = toGalleryImage(product.gallery?.[0], usePrefersDark());
 
   return (
     <div
