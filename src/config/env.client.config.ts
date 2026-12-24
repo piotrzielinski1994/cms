@@ -14,6 +14,8 @@ const envSchema = z.object({
     .regex(/^GTM-[A-Z0-9]+$/)
     .optional(),
   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().optional(),
+  NEXT_PUBLIC_INPOST_GEOWIDGET_TOKEN: z.string().optional(),
+  NEXT_PUBLIC_INPOST_ENV: z.enum(['sandbox', 'production']).default('sandbox'),
 });
 
 const parsedEnv = envSchema.parse({
@@ -25,6 +27,8 @@ const parsedEnv = envSchema.parse({
   NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN || undefined,
   NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID || undefined,
   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || undefined,
+  NEXT_PUBLIC_INPOST_GEOWIDGET_TOKEN: process.env.NEXT_PUBLIC_INPOST_GEOWIDGET_TOKEN || undefined,
+  NEXT_PUBLIC_INPOST_ENV: process.env.NEXT_PUBLIC_INPOST_ENV || undefined,
 });
 
 const clientEnv = {
@@ -35,6 +39,10 @@ const clientEnv = {
   gtmId: parsedEnv.NEXT_PUBLIC_GTM_ID,
   stripe: {
     publishableKey: parsedEnv.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
+  },
+  inpost: {
+    geowidgetToken: parsedEnv.NEXT_PUBLIC_INPOST_GEOWIDGET_TOKEN,
+    env: parsedEnv.NEXT_PUBLIC_INPOST_ENV,
   },
   internal: {
     nodeEnv: parsedEnv.NODE_ENV,
