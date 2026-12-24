@@ -5,6 +5,8 @@ import { clientEnv } from '@/config/env.client.config';
 import { serverEnv } from '@/config/env.server.config';
 import { toCurrenciesConfig } from '@/config/store/currencies.config';
 import { ProductsCollection } from '@/payload/collections/products/products';
+import { shippingField } from '@/payload/fields/shipping';
+import { withShipping } from '@/payload/plugins/with-shipping';
 import {
   admin,
   adminFieldLevel,
@@ -62,16 +64,25 @@ const ecommerce = ecommercePlugin({
             ],
           },
         },
+        shippingField,
       ],
+    }),
+  },
+  transactions: {
+    transactionsCollectionOverride: ({ defaultCollection }) => ({
+      ...defaultCollection,
+      fields: [...defaultCollection.fields, shippingField],
     }),
   },
   payments: {
     paymentMethods: [
-      stripeAdapter({
-        secretKey: serverEnv.stripe.secretKey ?? '',
-        publishableKey: clientEnv.stripe.publishableKey ?? '',
-        webhookSecret: serverEnv.stripe.webhooksSigningSecret ?? '',
-      }),
+      withShipping(
+        stripeAdapter({
+          secretKey: serverEnv.stripe.secretKey ?? '',
+          publishableKey: clientEnv.stripe.publishableKey ?? '',
+          webhookSecret: serverEnv.stripe.webhooksSigningSecret ?? '',
+        }),
+      ),
     ],
   },
   products: {
