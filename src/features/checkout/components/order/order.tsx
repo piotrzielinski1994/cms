@@ -67,6 +67,26 @@ const Order = async ({ order, locale }: OrderProps) => {
             <span>{money(order.amount)}</span>
           </p>
         </section>
+        {order.shipping?.method && (
+          <section className="grid gap-2">
+            <h2 className="text-2xl font-semibold">{t('delivery')}</h2>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              <dt className="font-semibold">{t('deliveryMethod')}</dt>
+              <dd>{order.shipping.label}</dd>
+              {order.shipping.point?.id && (
+                <>
+                  <dt className="font-semibold">{t('deliveryPoint')}</dt>
+                  <dd>
+                    <span className="block">{order.shipping.point.name}</span>
+                    <span className="block">{order.shipping.point.address}</span>
+                  </dd>
+                </>
+              )}
+              <dt className="font-semibold">{t('deliveryCost')}</dt>
+              <dd>{order.shipping.cost === 0 ? t('free') : money(order.shipping.cost)}</dd>
+            </dl>
+          </section>
+        )}
         {address && (
           <section className="grid gap-2">
             <h2 className="text-2xl font-semibold">{t('shippingAddress')}</h2>
