@@ -8,11 +8,15 @@ import { usePriceFormatter } from '@/features/products/utils/price.hooks';
 import { usePrefersDark } from '@/store/theme';
 import { cn } from '@/utils/tailwind';
 
-const OrderSummary = ({ className }: { className?: string }) => {
+type OrderSummaryProps = { className?: string; shippingCost?: number };
+
+const OrderSummary = ({ className, shippingCost }: OrderSummaryProps) => {
   const t = useTranslations('frontend.checkout');
   const { cart } = useCart();
   const { currency, format } = usePriceFormatter();
   const prefersDark = usePrefersDark();
+  const subtotal = cart?.subtotal;
+  const total = typeof subtotal === 'number' ? subtotal + (shippingCost ?? 0) : undefined;
   const items = (cart?.items ?? [])
     .map((it) => toCartItemView(it, currency, prefersDark))
     .filter((it) => it !== undefined);
@@ -44,10 +48,26 @@ const OrderSummary = ({ className }: { className?: string }) => {
           </li>
         ))}
       </ul>
-      <p className="flex justify-between border-t border-foreground/20 pt-4 text-xl font-semibold">
-        <span>{t('total')}</span>
-        <span suppressHydrationWarning>{format(cart?.subtotal)}</span>
-      </p>
+      <dl className="grid gap-2 border-t border-foreground/20 pt-4">
+        <div className="flex justify-between">
+          <dt>{t('subtotal')}</dt>
+          <dd suppressHydrationWarning>{format(subtotal)}</dd>
+        </div>
+        <div className="flex justify-between">
+          <dt>{t('shipping')}</dt>
+          <dd suppressHydrationWarning>
+            {shippingCost === undefined
+              ? '-'
+              : shippingCost === 0
+                ? t('free')
+                : format(shippingCost)}
+          </dd>
+        </div>
+        <div className="flex justify-between text-xl font-semibold">
+          <dt>{t('total')}</dt>
+          <dd suppressHydrationWarning>{format(total)}</dd>
+        </div>
+      </dl>
     </aside>
   );
 };

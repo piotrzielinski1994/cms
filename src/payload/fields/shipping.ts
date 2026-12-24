@@ -9,7 +9,11 @@ const shippingField = {
     readOnly: true,
   },
   fields: [
-    { name: 'method', type: 'text', label: ({ t }: { t: AdminTranslations }) => t('fields:method') },
+    {
+      name: 'method',
+      type: 'text',
+      label: ({ t }: { t: AdminTranslations }) => t('fields:method'),
+    },
     {
       name: 'carrier',
       type: 'text',

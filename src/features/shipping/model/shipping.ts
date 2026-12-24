@@ -20,8 +20,8 @@ type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 type CartTotals = { currency: CurrencyCode; subtotal: number };
 type ShippingQuote = { method: DeliveryMethod; cost: number; point?: DeliveryPoint };
 
-const ok = <T,>(value: T) => ({ ok: true, value }) as const;
-const fail = <E,>(error: E) => ({ ok: false, error }) as const;
+const ok = <T>(value: T) => ({ ok: true, value }) as const;
+const fail = <E>(error: E) => ({ ok: false, error }) as const;
 
 const rateCalculators: {
   [K in ShippingRate['type']]: (

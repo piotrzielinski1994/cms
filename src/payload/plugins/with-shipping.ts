@@ -1,7 +1,7 @@
 import type { PaymentAdapter } from '@payloadcms/plugin-ecommerce/types';
 import type { PayloadRequest } from 'payload';
-import { defaultContentLocale, isLocale } from '@/config/store/locales.config';
 import { isCurrencyCode } from '@/config/store/currencies.config';
+import { defaultContentLocale, isLocale } from '@/config/store/locales.config';
 import {
   type DeliveryPoint,
   quoteShipping,
