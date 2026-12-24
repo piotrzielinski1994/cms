@@ -7,6 +7,12 @@ html {
   scrollbar-gutter: stable;
 }
 
+// Radix Select locks scroll with `body { overflow: hidden; margin-right: <scrollbar width> }`; the gutter above already reserves that space.
+html body[data-scroll-locked] {
+  overflow: visible !important;
+  margin-right: 0 !important;
+}
+
 a,
 button {
   &:focus-visible {
