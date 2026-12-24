@@ -1,9 +1,7 @@
 import type { Payload } from 'payload';
-import placeholderWebp from '@/placeholders/placeholder.webp';
-import placeholderDarkWebp from '@/placeholders/placeholder-dark.webp';
 import type { FAQ, ImageBlocksSection } from '../payload.types';
-import { createImage } from './helpers/files';
 import { createPage } from './helpers/pages';
+import { seedPlaceholderImages } from './helpers/placeholders';
 
 const seedPages = async (payload: Payload) => {
   const existing = await payload.count({ collection: 'pages' });
@@ -12,30 +10,7 @@ const seedPages = async (payload: Payload) => {
     return [];
   }
 
-  const defaultImage = await createImage(
-    placeholderWebp,
-    {
-      alt: 'Default image',
-    },
-    (image) => ({
-      pl: {
-        id: image.id,
-        alt: 'Domyślne zdjęcie',
-      },
-    }),
-  );
-  const darkImage = await createImage(
-    placeholderDarkWebp,
-    {
-      alt: 'Dark image',
-    },
-    (image) => ({
-      pl: {
-        id: image.id,
-        alt: 'Ciemne zdjęcie',
-      },
-    }),
-  );
+  const { defaultImage, darkImage } = await seedPlaceholderImages(payload);
 
   const homePage = await createPage(
     payload,

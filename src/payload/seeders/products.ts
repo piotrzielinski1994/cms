@@ -1,14 +1,14 @@
 import type { Payload } from 'payload';
-import sharp from 'sharp';
 import type { CurrencyCode } from '@/config/store/currencies.config';
 import { defaultContentLocale } from '@/config/store/locales.config';
 import type { Config } from '@/payload.types';
+import { seedPlaceholderImages } from './helpers/placeholders';
 
 type Locale = Config['locale'];
 type Localized = Record<Locale, string>;
 type Prices = Record<CurrencyCode, number>;
 
-type OptionSeed = { value: string; label: Localized; color?: string };
+type OptionSeed = { value: string; label: Localized };
 type VariantTypeSeed = { name: string; label: Localized; options: OptionSeed[] };
 
 type ProductSeed = {
@@ -16,7 +16,6 @@ type ProductSeed = {
   slug: Localized;
   description: Record<Locale, string[]>;
   category: keyof typeof categories;
-  color: string;
   prices: Prices;
   inventory?: number;
   variants?: {
@@ -55,10 +54,10 @@ const variantTypes = {
     name: 'color',
     label: { en: 'Color', pl: 'Kolor' },
     options: [
-      { value: 'black', label: { en: 'Black', pl: 'Czarny' }, color: '#1f1f1f' },
-      { value: 'white', label: { en: 'White', pl: 'Biały' }, color: '#f2f2f2' },
-      { value: 'navy', label: { en: 'Navy', pl: 'Granatowy' }, color: '#1f2f5a' },
-      { value: 'beige', label: { en: 'Beige', pl: 'Beżowy' }, color: '#d8c3a5' },
+      { value: 'black', label: { en: 'Black', pl: 'Czarny' } },
+      { value: 'white', label: { en: 'White', pl: 'Biały' } },
+      { value: 'navy', label: { en: 'Navy', pl: 'Granatowy' } },
+      { value: 'beige', label: { en: 'Beige', pl: 'Beżowy' } },
     ],
   },
 } satisfies Record<string, VariantTypeSeed>;
@@ -78,7 +77,6 @@ const products: ProductSeed[] = [
       ],
     },
     category: 'apparel',
-    color: '#3b82f6',
     prices: { USD: 2500, PLN: 9900 },
     variants: {
       types: ['size', 'color'],
@@ -97,7 +95,6 @@ const products: ProductSeed[] = [
       ],
     },
     category: 'apparel',
-    color: '#8b5cf6',
     prices: { USD: 5500, PLN: 21900 },
     variants: {
       types: ['size', 'color'],
@@ -115,7 +112,6 @@ const products: ProductSeed[] = [
       ],
     },
     category: 'accessories',
-    color: '#f59e0b',
     prices: { USD: 1800, PLN: 6900 },
     variants: {
       types: ['color'],
@@ -133,7 +129,6 @@ const products: ProductSeed[] = [
       ],
     },
     category: 'footwear',
-    color: '#10b981',
     prices: { USD: 8900, PLN: 34900 },
     variants: {
       types: ['shoeSize', 'color'],
@@ -151,7 +146,6 @@ const products: ProductSeed[] = [
       ],
     },
     category: 'accessories',
-    color: '#ef4444',
     prices: { USD: 4200, PLN: 16900 },
     inventory: 25,
   },
@@ -163,7 +157,6 @@ const products: ProductSeed[] = [
       pl: ['Kubek ceramiczny o pojemności 350 ml. Można myć w zmywarce.', 'Chwilowo wyprzedany.'],
     },
     category: 'accessories',
-    color: '#64748b',
     prices: { USD: 1200, PLN: 4900 },
     inventory: 0,
   },
@@ -189,35 +182,6 @@ const toRichText = (paragraphs: string[]) => ({
     })),
   },
 });
-
-const escapeXml = (value: string) => value.replace(/[<>&'"]/g, (it) => `&#${it.charCodeAt(0)};`);
-
-const renderImage = async (background: string, accent: string, label: string) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200">
-    <rect width="100%" height="100%" fill="${background}"/>
-    <circle cx="600" cy="520" r="300" fill="${accent}"/>
-    <text x="600" y="1000" font-family="sans-serif" font-size="72" text-anchor="middle" fill="#ffffff" stroke="#000000" stroke-width="2">${escapeXml(label)}</text>
-  </svg>`;
-  return sharp(Buffer.from(svg)).webp({ quality: 80 }).toBuffer();
-};
-
-const createImage = async (payload: Payload, name: string, data: Buffer, alt: Localized) => {
-  const image = await payload.create({
-    collection: 'images',
-    locale: defaultContentLocale,
-    data: { alt: alt.en },
-    file: { data, mimetype: 'image/webp', name: `${name}.webp`, size: data.byteLength },
-  });
-  for (const locale of otherLocales) {
-    await payload.update({
-      collection: 'images',
-      id: image.id,
-      locale,
-      data: { alt: alt[locale] },
-    });
-  }
-  return image;
-};
 
 const createLocalized = async <T extends 'categories' | 'variantTypes' | 'variantOptions'>(
   payload: Payload,
@@ -279,31 +243,15 @@ const seedProducts = async (payload: Payload) => {
   }
 
   payload.logger.info('Seeding products...');
+  const { defaultImage, darkImage } = await seedPlaceholderImages(payload);
   for (const product of products) {
     const colorOptions = product.variants?.options.color ?? [];
     const colors = variantTypes.color.options.filter((it) => colorOptions.includes(it.value));
-    const galleryItems = colors.length
-      ? colors.map((color) => ({ color, accent: color.color ?? product.color }))
-      : [{ color: undefined, accent: product.color }];
-
-    const gallery: { image: string; variantOption?: string }[] = [];
-    for (const { color, accent } of galleryItems) {
-      const label = color ? `${product.title.en} - ${color.label.en}` : product.title.en;
-      const data = await renderImage(product.color, accent, label);
-      const image = await createImage(
-        payload,
-        `${product.slug.en}${color ? `-${color.value}` : ''}`,
-        data,
-        {
-          en: label,
-          pl: color ? `${product.title.pl} - ${color.label.pl}` : product.title.pl,
-        },
-      );
-      gallery.push({
-        image: image.id,
-        ...(color ? { variantOption: optionIds.color[color.value] } : {}),
-      });
-    }
+    const gallery = (colors.length ? colors : [undefined]).map((color) => ({
+      image: defaultImage.id,
+      darkImage: darkImage.id,
+      ...(color ? { variantOption: optionIds.color[color.value] } : {}),
+    }));
 
     const hasVariants = Boolean(product.variants);
     const doc = await payload.create({

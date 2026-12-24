@@ -1,6 +1,7 @@
-import type { Payload } from 'payload';
+import type { GlobalSlug, Payload } from 'payload';
 import type { ShopBlockType } from '@/features/shop/shop-paths.config';
-import type { Config, Page } from '@/payload.types';
+import type { Config, Header, Page } from '@/payload.types';
+import { seedContext } from './helpers/context';
 import { createPage } from './helpers/pages';
 
 type Locale = Config['locale'];
@@ -50,6 +51,48 @@ const findPage = async (payload: Payload, where: Parameters<Payload['find']>[0][
   return docs[0] as Page | undefined;
 };
 
+type NavItem = NonNullable<Header['navItems']>[number];
+
+const linksTo = (item: NavItem, pageId: string) => {
+  const value = item.link.reference?.value;
+  return (typeof value === 'object' ? value?.id : value) === pageId;
+};
+
+const seedShopNavItem = async (payload: Payload, page: Page, title: ShopPageSeed['title']) => {
+  for (const slug of ['header', 'footer'] satisfies GlobalSlug[]) {
+    const global = await payload.findGlobal({ slug, locale: 'en', depth: 0 });
+    const navItems = (global.navItems ?? []) as NavItem[];
+    if (navItems.some((item) => linksTo(item, page.id))) continue;
+
+    payload.logger.info(`Seeding ${page.slug} link in ${slug}...`);
+    const link = {
+      type: 'reference',
+      label: title.en,
+      reference: { relationTo: 'pages', value: page.id },
+    } as const;
+    const updated = await payload.updateGlobal({
+      slug,
+      locale: 'en',
+      depth: 0,
+      context: seedContext,
+      data: { navItems: [...navItems, { link }] },
+    });
+    const rowId = (updated.navItems as NavItem[]).at(-1)?.id;
+    const localized = await payload.findGlobal({ slug, locale: 'pl', depth: 0 });
+    await payload.updateGlobal({
+      slug,
+      locale: 'pl',
+      depth: 0,
+      context: seedContext,
+      data: {
+        navItems: ((localized.navItems ?? []) as NavItem[]).map((item) =>
+          item.id === rowId ? { ...item, link: { ...item.link, label: title.pl } } : item,
+        ),
+      },
+    });
+  }
+};
+
 const seedShopPages = async (payload: Payload) => {
   const home = await findPage(payload, { slug: { equals: '' } });
   const pages: Partial<Record<ShopBlockType, Page>> = {};
@@ -85,6 +128,10 @@ const seedShopPages = async (payload: Payload) => {
       }),
     );
   }
+
+  const products = pages.products;
+  const productsSeed = shopPages.find(({ blockType }) => blockType === 'products');
+  if (products && productsSeed) await seedShopNavItem(payload, products, productsSeed.title);
 };
 
 export { seedShopPages };
