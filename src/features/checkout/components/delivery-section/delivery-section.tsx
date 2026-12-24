@@ -72,7 +72,13 @@ const DeliverySection = (props: DeliverySectionProps) => {
               )}
               {isPickerOpen && PointPicker && (
                 <div className="ps-7">
-                  <Suspense fallback={<p role="status">{t('loadingMap')}</p>}>
+                  <Suspense
+                    fallback={
+                      <p role="status" className="grid h-[28rem] place-items-center">
+                        {t('loadingMap')}
+                      </p>
+                    }
+                  >
                     <PointPicker
                       serviceId={method.id}
                       locale={locale}

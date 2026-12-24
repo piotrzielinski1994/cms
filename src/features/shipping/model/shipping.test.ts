@@ -42,6 +42,15 @@ describe('calculateShippingCost', () => {
     },
   );
 
+  // AC-010
+  it('should return missingPrice if a freeAbove rate has no threshold for the currency', () => {
+    const rate = { type: 'freeAbove', amount: { PLN: 1699 }, threshold: {} } as const;
+    expect(calculateShippingCost(rate, { currency: 'PLN', subtotal: 30000 })).toEqual({
+      ok: false,
+      error: 'missingPrice',
+    });
+  });
+
   // TC-015 -> AC-010
   it('should return missingPrice if the rate has no amount for the currency', () => {
     const rate = { type: 'fixed', amount: { PLN: 1299 } } as const;

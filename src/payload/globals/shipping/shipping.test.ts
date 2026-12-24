@@ -62,5 +62,7 @@ describe('shipping global', () => {
       const names = allNames(blocks.find((it) => it.slug === slug)?.fields);
       expect(names).toEqual(expect.arrayContaining(['priceInUSD', 'priceInPLN']));
     }
+    const freeAbove = allNames(blocks.find((it) => it.slug === 'freeAbove')?.fields);
+    expect(freeAbove).toEqual(expect.arrayContaining(['thresholdInUSD', 'thresholdInPLN']));
   });
 });

@@ -340,6 +340,20 @@ describe('Checkout delivery', () => {
   });
 
   // AC-009
+  it('should recalculate Subtotal, Shipping and Total if the currency or the cart changes', () => {
+    const { rerenderCheckout } = renderCheckout();
+    state.cart = cartOf(3);
+    rerenderCheckout();
+    expect(summaryAmount('Subtotal')).toBe('299,97 zł');
+    expect(summaryAmount('Total')).toBe('312,96 zł');
+    state.currency = 'USD';
+    state.cart = cartOf(1, 'USD');
+    rerenderCheckout();
+    expect(summaryAmount('Shipping')).toContain('3,99');
+    expect(summaryAmount('Total')).toContain('103,98');
+  });
+
+  // AC-009
   it('should show - as Shipping and Total equal to Subtotal if no method is selected', () => {
     renderCheckout([]);
     expect(summaryAmount('Subtotal')).toBe('199,98 zł');
