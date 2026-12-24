@@ -136,11 +136,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     'cookies-banner': CookiesBanner;
+    shipping: Shipping;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'cookies-banner': CookiesBannerSelect<false> | CookiesBannerSelect<true>;
+    shipping: ShippingSelect<false> | ShippingSelect<true>;
   };
   locale: 'en' | 'pl';
   widgets: {
@@ -589,6 +591,17 @@ export interface Order {
   amount?: number | null;
   currency?: ('USD' | 'PLN') | null;
   accessToken?: string | null;
+  shipping?: {
+    method?: string | null;
+    carrier?: string | null;
+    label?: string | null;
+    cost?: number | null;
+    point?: {
+      id?: string | null;
+      name?: string | null;
+      address?: string | null;
+    };
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -746,6 +759,17 @@ export interface Transaction {
   cart?: (string | null) | Cart;
   amount?: number | null;
   currency?: ('USD' | 'PLN') | null;
+  shipping?: {
+    method?: string | null;
+    carrier?: string | null;
+    label?: string | null;
+    cost?: number | null;
+    point?: {
+      id?: string | null;
+      name?: string | null;
+      address?: string | null;
+    };
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1792,6 +1816,21 @@ export interface OrdersSelect<T extends boolean = true> {
   amount?: T;
   currency?: T;
   accessToken?: T;
+  shipping?:
+    | T
+    | {
+        method?: T;
+        carrier?: T;
+        label?: T;
+        cost?: T;
+        point?:
+          | T
+          | {
+              id?: T;
+              name?: T;
+              address?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1837,6 +1876,21 @@ export interface TransactionsSelect<T extends boolean = true> {
   cart?: T;
   amount?: T;
   currency?: T;
+  shipping?:
+    | T
+    | {
+        method?: T;
+        carrier?: T;
+        label?: T;
+        cost?: T;
+        point?:
+          | T
+          | {
+              id?: T;
+              name?: T;
+              address?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1974,6 +2028,52 @@ export interface CookiesBanner {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping".
+ */
+export interface Shipping {
+  id: string;
+  methods?:
+    | {
+        method: 'inpost.locker' | 'inpost.courier';
+        enabled?: boolean | null;
+        label: string;
+        rate?:
+          | (
+              | {
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'free';
+                }
+              | {
+                  priceInUSDEnabled?: boolean | null;
+                  priceInUSD?: number | null;
+                  priceInPLNEnabled?: boolean | null;
+                  priceInPLN?: number | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'fixed';
+                }
+              | {
+                  priceInUSDEnabled?: boolean | null;
+                  priceInUSD?: number | null;
+                  priceInPLNEnabled?: boolean | null;
+                  priceInPLN?: number | null;
+                  thresholdInUSD?: number | null;
+                  thresholdInPLN?: number | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'freeAbove';
+                }
+            )[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -2044,6 +2144,55 @@ export interface CookiesBannerSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping_select".
+ */
+export interface ShippingSelect<T extends boolean = true> {
+  methods?:
+    | T
+    | {
+        method?: T;
+        enabled?: T;
+        label?: T;
+        rate?:
+          | T
+          | {
+              free?:
+                | T
+                | {
+                    id?: T;
+                    blockName?: T;
+                  };
+              fixed?:
+                | T
+                | {
+                    priceInUSDEnabled?: T;
+                    priceInUSD?: T;
+                    priceInPLNEnabled?: T;
+                    priceInPLN?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              freeAbove?:
+                | T
+                | {
+                    priceInUSDEnabled?: T;
+                    priceInUSD?: T;
+                    priceInPLNEnabled?: T;
+                    priceInPLN?: T;
+                    thresholdInUSD?: T;
+                    thresholdInPLN?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+            };
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

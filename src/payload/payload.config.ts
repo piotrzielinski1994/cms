@@ -18,6 +18,7 @@ import { defaultLexical } from '@/payload/fields/defaultLexical';
 import { cookiesBanner } from '@/payload/globals/cookies-banner/cookies-banner';
 import { footer } from '@/payload/globals/footer/footer';
 import { header } from '@/payload/globals/header/header';
+import { shipping } from '@/payload/globals/shipping/shipping';
 import { plugins } from '@/payload/plugins';
 
 const filename = fileURLToPath(import.meta.url);
@@ -75,7 +76,7 @@ const payloadConfig = buildConfig({
   }),
   collections: values(collections),
   cors: [clientEnv.publicUrl],
-  globals: [header, footer, cookiesBanner],
+  globals: [header, footer, cookiesBanner, shipping],
   plugins: values(plugins),
   secret: serverEnv.payloadSecret,
   sharp,
