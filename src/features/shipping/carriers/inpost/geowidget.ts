@@ -15,6 +15,30 @@ const toGeowidgetAssets = (env: GeowidgetEnv = clientEnv.inpost.env) => ({
   stylesheet: `${geowidgetHosts[env]}/inpost-geowidget.css`,
 });
 
+let geowidgetPromise: Promise<void> | undefined;
+
+const loadGeowidget = (assets = toGeowidgetAssets()) => {
+  geowidgetPromise ??= new Promise<void>((resolve, reject) => {
+    if (!document.querySelector(`link[href="${assets.stylesheet}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = assets.stylesheet;
+      document.head.append(link);
+    }
+    const script = document.createElement('script');
+    script.src = assets.script;
+    script.async = true;
+    script.addEventListener('load', () => resolve());
+    script.addEventListener('error', () => {
+      geowidgetPromise = undefined;
+      script.remove();
+      reject(new Error(`Geowidget script failed to load: ${assets.script}`));
+    });
+    document.head.append(script);
+  });
+  return geowidgetPromise;
+};
+
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
 
@@ -31,4 +55,4 @@ const toDeliveryPoint = (detail: unknown): DeliveryPoint => {
   };
 };
 
-export { GEOWIDGET_POINT_EVENT, toDeliveryPoint, toGeowidgetAssets };
+export { GEOWIDGET_POINT_EVENT, loadGeowidget, toDeliveryPoint, toGeowidgetAssets };
