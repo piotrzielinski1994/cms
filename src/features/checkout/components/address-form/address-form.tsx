@@ -30,7 +30,7 @@ type AddressFormProps = Omit<ComponentProps<typeof Form.Root>, 'onSubmit'> & {
   disabled?: boolean;
   isEmailLocked?: boolean;
   onSubmit: (values: AddressFormValues) => void;
-  submitSlot: React.ReactNode;
+  submitSlot?: React.ReactNode;
 };
 
 const AddressForm = (props: AddressFormProps) => {
@@ -87,7 +87,7 @@ const AddressForm = (props: AddressFormProps) => {
         control={form.control}
       />
       {field('phone', 'tel', 'tel')}
-      <div className="sm:col-span-2">{submitSlot}</div>
+      {submitSlot && <div className="sm:col-span-2">{submitSlot}</div>}
     </Form.Root>
   );
 };
