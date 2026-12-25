@@ -40,6 +40,18 @@ const toSelectedOptionIDs = (groups: VariantGroup[], selection: Selection) => {
   );
 };
 
+const matchesSelection = (
+  groups: VariantGroup[],
+  selection: Selection,
+  optionID: string | undefined,
+) => {
+  if (!optionID) return true;
+  const group = groups.find((it) => it.options.some((option) => option.id === optionID));
+  const selected = group && selection[group.type.name];
+  if (!selected) return true;
+  return group.options.find((it) => it.value === selected)?.id === optionID;
+};
+
 const findVariant = (
   product: Pick<Product, 'variantTypes' | 'variants'>,
   selection: Selection,
@@ -73,6 +85,7 @@ export {
   findVariant,
   getVariantGroups,
   isOptionAvailable,
+  matchesSelection,
   optionIDsOf,
   type Selection,
   toID,

@@ -1,7 +1,7 @@
 import { describe, expect } from 'vitest';
 import type { Product, Variant, VariantOption, VariantType } from '@/payload.types';
 import { getPriceRange } from './price';
-import { findVariant, getVariantGroups, isOptionAvailable } from './variants';
+import { findVariant, getVariantGroups, isOptionAvailable, matchesSelection } from './variants';
 
 const option = (id: string, value: string): VariantOption =>
   ({ id, value, label: value.toUpperCase() }) as VariantOption;
@@ -55,6 +55,20 @@ describe('isOptionAvailable', () => {
     [{ color: 'black' }, 'size', sizes[1], true],
   ] as const)('should check stock for %o + %s=%o', (selection, typeName, opt, expected) => {
     expect(isOptionAvailable(product, selection, typeName, opt)).toBe(expected);
+  });
+});
+
+describe('matchesSelection', () => {
+  const groups = getVariantGroups(product);
+
+  it.each([
+    [{ size: 'xl' }, 'black', true],
+    [{ color: 'black' }, 'black', true],
+    [{ color: 'white' }, 'black', false],
+    [{}, 'black', true],
+    [{ color: 'white' }, undefined, true],
+  ] as const)('should match %o against option %s', (selection, optionID, expected) => {
+    expect(matchesSelection(groups, selection, optionID)).toBe(expected);
   });
 });
 

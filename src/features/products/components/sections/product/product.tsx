@@ -17,7 +17,7 @@ import { cn } from '@/utils/tailwind';
 import { toGalleryImage } from '../../../utils/images';
 import { getAmount, getPriceRange } from '../../../utils/price';
 import { usePriceFormatter } from '../../../utils/price.hooks';
-import { findVariant, getVariantGroups, toID } from '../../../utils/variants';
+import { findVariant, getVariantGroups, matchesSelection, toID } from '../../../utils/variants';
 import { ProductGallery } from '../../basic/product-gallery/product-gallery';
 
 type ProductProps = {
@@ -42,14 +42,8 @@ const Product = ({ product }: ProductProps) => {
   const stock = (variant ? variant.inventory : product.inventory) ?? 0;
   const showStock = !product.enableVariants || Boolean(variant);
 
-  const selectedOptionIDs = groups
-    .map((it) => it.options.find((option) => option.value === selection[it.type.name])?.id)
-    .filter(Boolean);
   const images = (product.gallery ?? [])
-    .filter((it) => {
-      const optionID = toID(it.variantOption);
-      return !optionID || !selectedOptionIDs.length || selectedOptionIDs.includes(optionID);
-    })
+    .filter((it) => matchesSelection(groups, selection, toID(it.variantOption)))
     .map((it) => toGalleryImage(it, prefersDark))
     .flatMap((it) => (it?.url ? [{ src: it.url, alt: it.alt }] : []));
 
@@ -63,7 +57,7 @@ const Product = ({ product }: ProductProps) => {
       >
         {images.length > 0 && (
           <ProductGallery
-            key={selectedOptionIDs.join('-')}
+            key={images.map((it) => it.src).join('|')}
             className="sm:col-span-2"
             images={images}
           />
