@@ -19,7 +19,7 @@ const Products = ({ products }: ProductsProps) => {
   return (
     <Section>
       <Container className="grid gap-4">
-        <div className="flex items-center justify-between">
+        <div className="sm:px-6 flex items-center justify-between">
           <h1 className="text-3xl font-semibold">{t('title')}</h1>
           <div>
             <button
